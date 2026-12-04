@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>菠萝干repo表</title>
+<script src="https://cdn.bootcdn.net/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<style>
+  body{margin:0;padding:24px;background:#eef1f4;font-family:"PingFang SC","Microsoft YaHei",sans-serif;}
+  #sheet{width:760px;margin:0 auto;background:
+      linear-gradient(135deg,#dfe7ee 25%,transparent 25%,transparent 75%,#dfe7ee 75%),
+      linear-gradient(135deg,#dfe7ee 25%,transparent 25%,transparent 75%,#dfe7ee 75%),
+      #f6f8fa;
+    background-size:40px 40px;background-position:0 0,20px 20px;
+    padding:28px 34px 34px;border:1px solid #d8e0e8;box-shadow:0 6px 24px rgba(0,0,0,.08);}
+  h1{text-align:center;font-size:30px;margin:0 0 4px;letter-spacing:2px;}
+  .maker{text-align:center;font-size:12px;color:#5a6b7a;margin-bottom:18px;}
+  .maker input{width:120px;}
+  .box{background:rgba(255,255,255,.72);border:1px solid #cfdbe4;border-radius:6px;padding:12px 14px;margin-bottom:14px;}
+  .label{font-size:14px;font-weight:600;color:#33475b;margin-bottom:6px;}
+  .basic{display:flex;gap:12px;}
+  .basic .fields{flex:1}
+  .basic .fields div{margin-bottom:8px;font-size:14px;color:#33475b}
+  .cover{width:150px;height:150px;background:#dbeaf5;border:1px dashed #9fbdd6;border-radius:6px;
+    display:flex;align-items:center;justify-content:center;font-size:12px;color:#7d97ab;
+    overflow:hidden;position:relative;cursor:pointer;flex-shrink:0;}
+  .cover img{width:100%;height:100%;object-fit:cover;display:block;}
+  .cover .tip{pointer-events:none;text-align:center;line-height:1.6;}
+  .cover:hover::after{content:"点击更换";position:absolute;inset:0;background:rgba(0,0,0,.35);
+    color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;}
+  textarea{width:100%;box-sizing:border-box;border:1px solid #d6e0e8;border-radius:4px;background:#eaf3fa;
+    padding:8px;font-size:13px;font-family:inherit;resize:vertical;min-height:60px;color:#22303c;}
+  textarea:focus{outline:2px solid #8fc0e0;}
+  .circles{display:flex;flex-wrap:wrap;gap:14px;}
+  .circle{width:31%;text-align:center;}
+  .circle .c{width:88px;height:88px;border-radius:50%;background:#dbeaf5;border:1px solid #b9d5e8;
+    margin:0 auto 6px;display:flex;align-items:center;justify-content:center;padding:6px;box-sizing:border-box;
+    font-size:12px;color:#22303c;overflow:hidden;position:relative;cursor:pointer;}
+  .circle .c img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block;}
+  .circle .c:hover::after{content:"换图";position:absolute;inset:0;border-radius:50%;
+    background:rgba(0,0,0,.35);color:#fff;display:flex;align-items:center;justify-content:center;font-size:11px;}
+  .circle .t{font-size:12px;color:#33475b;min-height:18px;}
+  /* 可编辑标签 */
+  .circle .t [contenteditable]{
+    display:inline-block;min-width:24px;padding:0 3px;
+    border-bottom:1px solid #9fb2c4;outline:none;color:#22303c;
+  }
+  .circle .t [contenteditable]:empty::before{content:"填写";color:#a8b8c6;font-size:11px;}
+  .circle .t [contenteditable]:focus{border-bottom-color:#4a90c2;background:rgba(74,144,194,.08);border-radius:2px;}
+  .btns{text-align:center;margin:20px 0 40px;}
+  button{padding:10px 22px;font-size:14px;border:none;border-radius:6px;background:#4a90c2;color:#fff;
+    cursor:pointer;margin:0 6px;}
+  button:hover{background:#3a7cab;}
+  button.ghost{background:#9bb2c4;}
+  button.danger{background:#c98a8a;}
+  input{border:1px solid #d6e0e8;border-radius:4px;background:#eaf3fa;padding:4px 6px;font-size:13px;}
+  /* 保存状态提示 */
+  #saveTip{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);
+    background:rgba(40,60,80,.9);color:#fff;font-size:13px;padding:8px 18px;border-radius:20px;
+    opacity:0;transition:.3s;pointer-events:none;z-index:888;}
+  #saveTip.on{opacity:1;transform:translateX(-50%) translateY(0);}
+  /* ===== 裁剪弹窗 ===== */
+  #cropMask{position:fixed;inset:0;background:rgba(20,30,40,.6);display:none;
+    align-items:center;justify-content:center;z-index:999;}
+  #cropMask.on{display:flex;}
+  #cropBox{background:#fff;border-radius:10px;padding:18px;width:min(92vw,640px);
+    max-height:90vh;overflow:auto;box-shadow:0 10px 40px rgba(0,0,0,.3);}
+  #cropBox h3{margin:0 0 4px;font-size:16px;color:#33475b;}
+  #cropBox p{margin:0 0 12px;font-size:12px;color:#7d8f9f;}
+  #cropStage{position:relative;user-select:none;touch-action:none;background:#f0f3f6;
+    border-radius:6px;overflow:hidden;line-height:0;}
+  #cropStage img{width:100%;display:block;pointer-events:none;}
+  #cropRect{position:absolute;border:2px dashed #4a90c2;background:rgba(74,144,194,.18);
+    cursor:move;box-shadow:0 0 0 9999px rgba(0,0,0,.35);}
+  #cropRect i{position:absolute;width:14px;height:14px;background:#fff;border:2px solid #4a90c2;
+    border-radius:50%;box-sizing:border-box;}
+  #cropRect i.nw{left:-8px;top:-8px;cursor:nwse-resize;}
+  #cropRect i.ne{right:-8px;top:-8px;cursor:nesw-resize;}
+  #cropRect i.sw{left:-8px;bottom:-8px;cursor:nesw-resize;}
+  #cropRect i.se{right:-8px;bottom:-8px;cursor:nwse-resize;}
+  #cropRect i.n{left:50%;top:-8px;margin-left:-7px;cursor:ns-resize;}
+  #cropRect i.s{left:50%;bottom:-8px;margin-left:-7px;cursor:ns-resize;}
+  #cropRect i.w{left:-8px;top:50%;margin-top:-7px;cursor:ew-resize;}
+  #cropRect i.e{right:-8px;top:50%;margin-top:-7px;cursor:ew-resize;}
+  #cropBar{display:flex;gap:10px;margin-top:14px;align-items:center;flex-wrap:wrap;}
+  #cropBar label{font-size:13px;color:#33475b;display:flex;align-items:center;gap:6px;}
+  #cropBar .sp{flex:1;}
+</style>
+</head>
+<body>
+ 
+<div id="sheet">
+  <h1>菠萝干repo表</h1>
+  <div class="maker">制表人：理想天国&nbsp;&nbsp;填表人：<input id="filler" data-key="filler" placeholder="点这里填写"></div>
+ 
+  <div class="box basic">
+    <div class="fields">
+      <div>作品：<input style="width:78%" data-key="work" placeholder="作品名"></div>
+      <div>时长：<input style="width:78%" data-key="time" placeholder="游玩时长（可以具体到h也可以写大致天数）"></div>
+      <div>评价：<input style="width:78%" data-key="rate" placeholder="一句话概括"></div>
+     <div>收集度：<input style="width:78%" data-key="find" placeholder="是否全收录？没有的话是打了哪些线路呢？"></div>
+      <div>推荐程度：<input style="width:78%" data-key="rec" placeholder="会考虑推荐给亲友吗"></div>
+
+      <div style="font-size:12px;color:#7d8f9f"></div>
+    </div>
+    <div class="cover" data-slot="cover"><div class="tip">点击插入<br>封面图</div></div>
+  </div>
+ 
+  <div class="box">
+    <div class="label">游玩顺序＆好感排序</div>
+    <textarea data-key="order" placeholder=""></textarea>
+  </div>
+ 
+  <div class="box">
+    <div class="circles">
+      <div class="circle"><div class="c" data-slot="c1"></div><div class="t">初见好感</div></div>
+      <div class="circle"><div class="c" data-slot="c2"></div><div class="t">综合最喜欢</div></div>
+      <div class="circle"><div class="c" data-slot="c3"></div><div class="t">BE最诡异</div></div>
+      <div class="circle"><div class="c" data-slot="c4"></div><div class="t">剧情最有感触</div></div>
+      <div class="circle">
+        <div class="c" data-slot="c5"></div>
+        <div class="t">最<span contenteditable="true" data-key="lbl5a" spellcheck="false"></span>／<span contenteditable="true" data-key="lbl5b" spellcheck="false"></span>概念</div>
+      </div>
+      <div class="circle">
+        <div class="c" data-slot="c6"></div>
+        <div class="t"><span contenteditable="true" data-key="lbl6" spellcheck="false"></span></div>
+      </div>
+    </div>
+  </div>
+ 
+  <div class="box">
+    <div class="label">Q &amp; A</div>
+    <div class="label" style="font-weight:400">最喜欢的一段剧情以及原因？</div>
+    <textarea data-key="qa1"></textarea>
+    <div class="label" style="font-weight:400">最喜欢的角色／CP以及原因？</div>
+    <textarea data-key="qa2"></textarea>
+    <div class="label" style="font-weight:400">对美术／音乐／UI／剧本等评价如何？</div>
+    <textarea data-key="qa3"></textarea>
+   <div class="label" style="font-weight:400">po出你最喜欢的CG/BGM/对话吧！发布时请注意防剧透打码</div>
+    <textarea data-key="qa1"></textarea>
+   <div class="label" style="font-weight:400">如果没有FD的话，希望之后的FD会有什么内容呢？</div>
+    <textarea data-key="qa1"></textarea>
+
+  </div>
+ 
+  <div class="box">
+    <div class="label">整体感想！若有后日谈感想也可以在这里填写</div>
+    <textarea data-key="final" style="min-height:90px"></textarea>
+  </div>
+</div>
+ 
+<div class="btns">
+  <button onclick="exportPNG()">导出为图片</button>
+  <button class="ghost" onclick="window.print()">打印／另存PDF</button>
+  <button class="danger" onclick="clearAll()">清空重填</button>
+</div>
+ 
+<div id="saveTip">已自动保存 ✓</div>
+<input type="file" id="fileInput" accept="image/*" style="display:none">
+ 
+<!-- 裁剪弹窗 -->
+<div id="cropMask">
+  <div id="cropBox">
+    <h3>框选要保留的范围</h3>
+    <p>拖动选区移动位置，拖四角／四边的小圆点调整大小</p>
+    <div id="cropStage">
+      <img id="cropImg" alt="">
+      <div id="cropRect">
+        <i class="nw"></i><i class="n"></i><i class="ne"></i>
+        <i class="w"></i><i class="e"></i>
+        <i class="sw"></i><i class="s"></i><i class="se"></i>
+      </div>
+    </div>
+    <div id="cropBar">
+      <label><input type="checkbox" id="lockRatio" checked> 锁定比例（封面为 1:1）</label>
+      <span class="sp"></span>
+      <button class="ghost" onclick="closeCrop()">取消</button>
+      <button onclick="applyCrop()">确定插入</button>
+    </div>
+  </div>
+</div>
+ 
+<script>
+/* ================= 自动保存（localStorage） ================= */
+const STORE_KEY = 'boluo_repo_v1';
+const saveTip   = document.getElementById('saveTip');
+let tipTimer    = null;
+ 
+function collectData(){
+  const data = { texts:{}, imgs:{} };
+  document.querySelectorAll('[data-key]').forEach(el=>{
+    data.texts[el.dataset.key] = ('value' in el) ? el.value : el.textContent;
+  });
+  document.querySelectorAll('[data-slot]').forEach(el=>{
+    const img = el.querySelector('img');
+    if(img) data.imgs[el.dataset.slot] = img.src;
+  });
+  return data;
+}
+ 
+let saveTimer = null;
+function saveAll(){
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(()=>{
+    try{
+      localStorage.setItem(STORE_KEY, JSON.stringify(collectData()));
+      flashTip();
+    }catch(e){
+      if(e.name === 'QuotaExceededError'){
+        alert('图片体积过大，本地存储空间不足。\n建议换小一点的图片，或先导出图片后清理。');
+      }
+    }
+  }, 300);
+}
+ 
+function flashTip(){
+  saveTip.classList.add('on');
+  clearTimeout(tipTimer);
+  tipTimer = setTimeout(()=> saveTip.classList.remove('on'), 1200);
+}
+ 
+function restoreAll(){
+  let raw = null;
+  try{ raw = localStorage.getItem(STORE_KEY); }catch(e){}
+  if(!raw) return;
+  let data;
+  try{ data = JSON.parse(raw); }catch(e){ return; }
+  if(data.texts){
+    document.querySelectorAll('[data-key]').forEach(el=>{
+      const v = data.texts[el.dataset.key];
+      if(v == null) return;
+      if('value' in el) el.value = v;
+      else el.textContent = v;
+    });
+  }
+  if(data.imgs){
+    document.querySelectorAll('[data-slot]').forEach(el=>{
+      const src = data.imgs[el.dataset.slot];
+      if(src){
+        el.innerHTML = '';
+        const img = document.createElement('img');
+        img.src = src;
+        el.appendChild(img);
+      }
+    });
+  }
+}
+ 
+document.querySelectorAll('[data-key]').forEach(el=>{
+  el.addEventListener('input', saveAll);
+  el.addEventListener('change', saveAll);
+});
+/* contenteditable 标签也要保存 */
+document.querySelectorAll('[contenteditable][data-key]').forEach(el=>{
+  el.addEventListener('input', saveAll);
+  el.addEventListener('blur', saveAll);
+});
+ 
+function clearAll(){
+  if(!confirm('确定要清空所有已填内容和图片吗？此操作不可恢复。')) return;
+  document.querySelectorAll('[data-key]').forEach(el=> el.value = '');
+  document.querySelectorAll('[contenteditable][data-key]').forEach(el=> el.textContent = '');
+  document.querySelectorAll('[data-slot]').forEach(el=>{
+    const slot = el.dataset.slot;
+    if(slot === 'cover'){
+      el.innerHTML = '<div class="tip">点击插入<br>封面图</div>';
+    }else{
+      el.innerHTML = '';
+    }
+  });
+  try{ localStorage.removeItem(STORE_KEY); }catch(e){}
+  alert('已清空，可以重新填写了。');
+}
+ 
+window.addEventListener('beforeunload', ()=>{
+  try{ localStorage.setItem(STORE_KEY, JSON.stringify(collectData())); }catch(e){}
+});
+ 
+/* ============ 图片插入 + 裁剪 ============ */
+const fileInput = document.getElementById('fileInput');
+const cropMask  = document.getElementById('cropMask');
+const cropImg   = document.getElementById('cropImg');
+const cropRect  = document.getElementById('cropRect');
+const cropStage = document.getElementById('cropStage');
+const lockRatio = document.getElementById('lockRatio');
+ 
+let targetSlot = null;
+let rawImg     = null;
+let dragMode   = null;
+let startX=0, startY=0, box0={x:0,y:0,w:0,h:0};
+let box = {x:0,y:0,w:0,h:0};
+ 
+document.querySelectorAll('[data-slot]').forEach(el=>{
+  el.addEventListener('click', ()=>{
+    targetSlot = el;
+    fileInput.value = '';
+    fileInput.click();
+  });
+});
+ 
+fileInput.addEventListener('change', e=>{
+  const file = e.target.files[0];
+  if(!file || !/^image\//.test(file.type)){ alert('请选择图片文件'); return; }
+  const reader = new FileReader();
+  reader.onload = ev=>{
+    rawImg = new Image();
+    rawImg.onload = ()=> openCrop();
+    rawImg.src = ev.target.result;
+  };
+  reader.readAsDataURL(file);
+});
+ 
+function openCrop(){
+  cropImg.src = rawImg.src;
+  lockRatio.checked = true;
+  cropMask.classList.add('on');
+  requestAnimationFrame(()=>{
+    const W = cropImg.clientWidth, H = cropImg.clientHeight;
+    const w = Math.min(W,H)*0.8, h = w;
+    setBox((W-w)/2, (H-h)/2, w, h);
+  });
+}
+function closeCrop(){ cropMask.classList.remove('on'); dragMode=null; }
+ 
+function setBox(x,y,w,h){
+  const W = cropImg.clientWidth, H = cropImg.clientHeight;
+  w = Math.max(30, Math.min(w, W));
+  h = Math.max(30, Math.min(h, H));
+  x = Math.max(0, Math.min(x, W-w));
+  y = Math.max(0, Math.min(y, H-h));
+  box = {x,y,w,h};
+  cropRect.style.left = x+'px';
+  cropRect.style.top  = y+'px';
+  cropRect.style.width  = w+'px';
+  cropRect.style.height = h+'px';
+}
+ 
+cropRect.addEventListener('pointerdown', e=>{
+  e.preventDefault();
+  const t = e.target;
+  dragMode = (t !== cropRect) ? [...t.classList].find(c=>c!=='') : 'move';
+  startX = e.clientX; startY = e.clientY;
+  box0 = {...box};
+  cropRect.setPointerCapture(e.pointerId);
+});
+ 
+cropRect.addEventListener('pointermove', e=>{
+  if(!dragMode) return;
+  const dx = e.clientX - startX, dy = e.clientY - startY;
+  let {x,y,w,h} = box0;
+  if(dragMode==='move'){ setBox(x+dx, y+dy, w, h); return; }
+  if(dragMode.includes('e')) w = box0.w + dx;
+  if(dragMode.includes('s')) h = box0.h + dy;
+  if(dragMode.includes('w')){ w = box0.w - dx; x = box0.x + dx; }
+  if(dragMode.includes('n')){ h = box0.h - dy; y = box0.y + dy; }
+  if(lockRatio.checked){
+    const ratio = box0.w / box0.h;
+    if(dragMode==='n'||dragMode==='s'){ w = h*ratio; x = box0.x + (box0.w-w)/2; }
+    else if(dragMode==='e'||dragMode==='w'){ h = w/ratio; y = box0.y + (box0.h-h)/2; }
+    else { h = w/ratio; if(dragMode==='nw'||dragMode==='sw') y = box0.y + (box0.h-h); }
+  }
+  setBox(x,y,w,h);
+});
+ 
+['pointerup','pointercancel'].forEach(ev=>
+  cropRect.addEventListener(ev, ()=> dragMode=null));
+ 
+lockRatio.addEventListener('change', ()=>{
+  const W = cropImg.clientWidth, H = cropImg.clientHeight;
+  if(lockRatio.checked){
+    const s = Math.min(box.w, box.h);
+    setBox(box.x, box.y, s, s);
+  }else{
+    setBox(box.x, box.y, W*0.8, H*0.8);
+  }
+});
+ 
+function applyCrop(){
+  if(!rawImg || !targetSlot) return;
+  const scale = rawImg.naturalWidth / cropImg.clientWidth;
+  const sx = Math.round(box.x * scale);
+  const sy = Math.round(box.y * scale);
+  const sw = Math.round(box.w * scale);
+  const sh = Math.round(box.h * scale);
+  const cv = document.createElement('canvas');
+  cv.width = sw; cv.height = sh;
+  cv.getContext('2d').drawImage(rawImg, sx, sy, sw, sh, 0, 0, sw, sh);
+  const dataURL = cv.toDataURL('image/png');
+  targetSlot.innerHTML = '';
+  const img = document.createElement('img');
+  img.src = dataURL;
+  targetSlot.appendChild(img);
+  closeCrop();
+  saveAll();
+}
+ 
+/* ============ 导出图片 ============ */
+function exportPNG(){
+  const tipEl = document.getElementById('saveTip');
+  const old = tipEl.style.display; tipEl.style.display='none';
+  const node = document.getElementById('sheet');
+  html2canvas(node,{
+    scale:2, backgroundColor:null, useCORS:true, allowTaint:true, logging:false
+  }).then(canvas=>{
+    const a = document.createElement('a');
+    a.download = '菠萝干repo表.png';
+    a.href = canvas.toDataURL('image/png');
+    a.click();
+  }).catch(err=>{
+    alert('导出失败：'+err.message);
+  }).finally(()=>{ tipEl.style.display = old; });
+}
+ 
+window.addEventListener('resize', ()=>{
+  if(cropMask.classList.contains('on') && rawImg){
+    const W = cropImg.clientWidth, H = cropImg.clientHeight;
+    const s = Math.min(W,H)*0.8;
+    setBox((W-s)/2,(H-s)/2,s,s);
+  }
+});
+ 
+restoreAll();
+</script>
+</body>
+</html>
