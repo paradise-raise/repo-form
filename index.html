@@ -2,423 +2,306 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>菠萝干repo表</title>
-<script src="https://cdn.bootcdn.net/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+ 
+<script src="./html2canvas.min.js"></script>
+<script>if(typeof html2canvas==='undefined'){document.write('<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"><\/script>')}</script>
+<script>if(typeof html2canvas==='undefined'){document.write('<script src="https://unpkg.com/html2canvas@1.4.1/dist/html2canvas.min.js"><\/script>')}</script>
+ 
 <style>
-  body{margin:0;padding:24px;background:#eef1f4;font-family:"PingFang SC","Microsoft YaHei",sans-serif;}
-  #sheet{width:760px;margin:0 auto;background:
-      linear-gradient(135deg,#dfe7ee 25%,transparent 25%,transparent 75%,#dfe7ee 75%),
-      linear-gradient(135deg,#dfe7ee 25%,transparent 25%,transparent 75%,#dfe7ee 75%),
-      #f6f8fa;
-    background-size:40px 40px;background-position:0 0,20px 20px;
-    padding:28px 34px 34px;border:1px solid #d8e0e8;box-shadow:0 6px 24px rgba(0,0,0,.08);}
-  h1{text-align:center;font-size:30px;margin:0 0 4px;letter-spacing:2px;}
-  .maker{text-align:center;font-size:12px;color:#5a6b7a;margin-bottom:18px;}
-  .maker input{width:120px;}
-  .box{background:rgba(255,255,255,.72);border:1px solid #cfdbe4;border-radius:6px;padding:12px 14px;margin-bottom:14px;}
-  .label{font-size:14px;font-weight:600;color:#33475b;margin-bottom:6px;}
-  .basic{display:flex;gap:12px;}
-  .basic .fields{flex:1}
-  .basic .fields div{margin-bottom:8px;font-size:14px;color:#33475b}
-  .cover{width:150px;height:150px;background:#dbeaf5;border:1px dashed #9fbdd6;border-radius:6px;
-    display:flex;align-items:center;justify-content:center;font-size:12px;color:#7d97ab;
-    overflow:hidden;position:relative;cursor:pointer;flex-shrink:0;}
-  .cover img{width:100%;height:100%;object-fit:cover;display:block;}
-  .cover .tip{pointer-events:none;text-align:center;line-height:1.6;}
-  .cover:hover::after{content:"点击更换";position:absolute;inset:0;background:rgba(0,0,0,.35);
-    color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;}
-  textarea{width:100%;box-sizing:border-box;border:1px solid #d6e0e8;border-radius:4px;background:#eaf3fa;
-    padding:8px;font-size:13px;font-family:inherit;resize:vertical;min-height:60px;color:#22303c;}
-  textarea:focus{outline:2px solid #8fc0e0;}
-  .circles{display:flex;flex-wrap:wrap;gap:14px;}
-  .circle{width:31%;text-align:center;}
-  .circle .c{width:88px;height:88px;border-radius:50%;background:#dbeaf5;border:1px solid #b9d5e8;
-    margin:0 auto 6px;display:flex;align-items:center;justify-content:center;padding:6px;box-sizing:border-box;
-    font-size:12px;color:#22303c;overflow:hidden;position:relative;cursor:pointer;}
-  .circle .c img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block;}
-  .circle .c:hover::after{content:"换图";position:absolute;inset:0;border-radius:50%;
-    background:rgba(0,0,0,.35);color:#fff;display:flex;align-items:center;justify-content:center;font-size:11px;}
-  .circle .t{font-size:12px;color:#33475b;min-height:18px;}
-  /* 可编辑标签 */
-  .circle .t [contenteditable]{
-    display:inline-block;min-width:24px;padding:0 3px;
-    border-bottom:1px solid #9fb2c4;outline:none;color:#22303c;
-  }
-  .circle .t [contenteditable]:empty::before{content:"填写";color:#a8b8c6;font-size:11px;}
-  .circle .t [contenteditable]:focus{border-bottom-color:#4a90c2;background:rgba(74,144,194,.08);border-radius:2px;}
-  .btns{text-align:center;margin:20px 0 40px;}
-  button{padding:10px 22px;font-size:14px;border:none;border-radius:6px;background:#4a90c2;color:#fff;
-    cursor:pointer;margin:0 6px;}
-  button:hover{background:#3a7cab;}
-  button.ghost{background:#9bb2c4;}
-  button.danger{background:#c98a8a;}
-  input{border:1px solid #d6e0e8;border-radius:4px;background:#eaf3fa;padding:4px 6px;font-size:13px;}
-  /* 保存状态提示 */
-  #saveTip{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);
-    background:rgba(40,60,80,.9);color:#fff;font-size:13px;padding:8px 18px;border-radius:20px;
-    opacity:0;transition:.3s;pointer-events:none;z-index:888;}
-  #saveTip.on{opacity:1;transform:translateX(-50%) translateY(0);}
-  /* ===== 裁剪弹窗 ===== */
-  #cropMask{position:fixed;inset:0;background:rgba(20,30,40,.6);display:none;
-    align-items:center;justify-content:center;z-index:999;}
-  #cropMask.on{display:flex;}
-  #cropBox{background:#fff;border-radius:10px;padding:18px;width:min(92vw,640px);
-    max-height:90vh;overflow:auto;box-shadow:0 10px 40px rgba(0,0,0,.3);}
-  #cropBox h3{margin:0 0 4px;font-size:16px;color:#33475b;}
-  #cropBox p{margin:0 0 12px;font-size:12px;color:#7d8f9f;}
-  #cropStage{position:relative;user-select:none;touch-action:none;background:#f0f3f6;
-    border-radius:6px;overflow:hidden;line-height:0;}
-  #cropStage img{width:100%;display:block;pointer-events:none;}
-  #cropRect{position:absolute;border:2px dashed #4a90c2;background:rgba(74,144,194,.18);
-    cursor:move;box-shadow:0 0 0 9999px rgba(0,0,0,.35);}
-  #cropRect i{position:absolute;width:14px;height:14px;background:#fff;border:2px solid #4a90c2;
-    border-radius:50%;box-sizing:border-box;}
-  #cropRect i.nw{left:-8px;top:-8px;cursor:nwse-resize;}
-  #cropRect i.ne{right:-8px;top:-8px;cursor:nesw-resize;}
-  #cropRect i.sw{left:-8px;bottom:-8px;cursor:nesw-resize;}
-  #cropRect i.se{right:-8px;bottom:-8px;cursor:nwse-resize;}
-  #cropRect i.n{left:50%;top:-8px;margin-left:-7px;cursor:ns-resize;}
-  #cropRect i.s{left:50%;bottom:-8px;margin-left:-7px;cursor:ns-resize;}
-  #cropRect i.w{left:-8px;top:50%;margin-top:-7px;cursor:ew-resize;}
-  #cropRect i.e{right:-8px;top:50%;margin-top:-7px;cursor:ew-resize;}
-  #cropBar{display:flex;gap:10px;margin-top:14px;align-items:center;flex-wrap:wrap;}
-  #cropBar label{font-size:13px;color:#33475b;display:flex;align-items:center;gap:6px;}
-  #cropBar .sp{flex:1;}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+  font-size:17px;line-height:1.7;color:#2c3e50;
+  background:#eef2f7;
+  background-image:linear-gradient(45deg,#e3e9f0 25%,transparent 25%,transparent 75%,#e3e9f0 75%),
+                   linear-gradient(45deg,#e3e9f0 25%,transparent 25%,transparent 75%,#e3e9f0 75%);
+  background-size:24px 24px;background-position:0 0,12px 12px;
+  padding:12px 10px 130px;
+}
+#sheet{
+  max-width:520px;margin:0 auto;background:#fff;
+  border-radius:16px;padding:18px 16px 24px;
+  box-shadow:0 4px 20px rgba(90,120,160,.15);
+}
+h1{font-size:24px;text-align:center;color:#3d6a94;letter-spacing:2px;margin-bottom:4px}
+.sub{text-align:center;font-size:14px;color:#8aa5bd;margin-bottom:18px}
+ 
+.cover{
+  width:100%;aspect-ratio:16/10;border-radius:12px;overflow:hidden;
+  background:#eaf1f8;border:2px dashed #b9d0e4;
+  display:flex;align-items:center;justify-content:center;
+  color:#9ab3c9;font-size:15px;margin-bottom:20px;cursor:pointer;
+}
+.cover img{width:100%;height:100%;object-fit:cover;display:block}
+ 
+.card{background:#f7fafd;border:1px solid #e2ecf5;border-radius:12px;padding:14px;margin-bottom:16px}
+.card>h2{font-size:18px;color:#3d6a94;margin-bottom:12px;padding-left:9px;border-left:4px solid #7ba7cc;line-height:1.4}
+ 
+[contenteditable]{outline:none;border-radius:8px;transition:.15s}
+[contenteditable]:focus{background:#fff;box-shadow:0 0 0 2px #9dc4e2}
+[contenteditable]:empty:before{content:attr(data-ph);color:#a9bccd}
+.line{min-height:50px;padding:12px 14px;background:#eef4fb;border:1px solid #d8e6f2;font-size:17px;word-break:break-word}
+.area{min-height:110px;padding:12px 14px;background:#eef4fb;border:1px solid #d8e6f2;font-size:17px;word-break:break-word;margin-top:8px}
+.row{margin-bottom:12px}
+.row:last-child{margin-bottom:0}
+.row label{display:block;font-size:15px;color:#5b7a95;margin-bottom:6px;font-weight:600}
+ 
+.circles{display:grid;grid-template-columns:repeat(2,1fr);gap:20px 12px}
+.cir{text-align:center}
+.cir .ph{
+  width:112px;height:112px;margin:0 auto 8px;border-radius:50%;
+  border:3px solid #c3d9ec;background:#eef4fb;overflow:hidden;
+  display:flex;align-items:center;justify-content:center;
+  color:#a5bacd;font-size:13px;cursor:pointer;
+}
+.cir .ph img{width:100%;height:100%;object-fit:cover;display:block}
+.cir .tag{font-size:15px;color:#42607c;min-height:24px;padding:2px 4px;word-break:break-word}
+.cir .tag .blank{
+  display:inline-block;min-width:44px;border-bottom:1.5px solid #7ba7cc;
+  color:#3d6a94;text-align:center;padding:0 3px;
+}
+.cir .tag .blank:empty:before{content:"填写";color:#b6c8d8;font-size:13px}
+ 
+.btns{
+  position:fixed;left:0;right:0;bottom:0;z-index:50;
+  max-width:520px;margin:0 auto;padding:10px 12px 14px;
+  background:rgba(255,255,255,.96);backdrop-filter:blur(6px);
+  border-top:1px solid #dde7f0;display:flex;flex-direction:column;gap:8px;
+}
+.btns button{height:52px;border:none;border-radius:12px;font-size:17px;font-weight:600;color:#fff;letter-spacing:1px}
+.btns button:active{transform:scale(.98)}
+#bExp{background:#4a7fad}
+#bPrt{background:#8fa8bd}
+#bClr{background:#c98a8a}
+ 
+#crop{position:fixed;inset:0;z-index:100;background:rgba(20,30,40,.92);display:none;flex-direction:column;padding:14px}
+#crop.on{display:flex}
+#crop .tip{color:#cfe0ee;font-size:15px;text-align:center;margin-bottom:10px}
+#stage{position:relative;flex:1;overflow:hidden;border-radius:10px;display:flex;align-items:center;justify-content:center;touch-action:none}
+#stage img{max-width:100%;max-height:100%;display:block;user-select:none;-webkit-user-drag:none}
+#box{position:absolute;border:2px solid #fff;box-shadow:0 0 0 9999px rgba(0,0,0,.55);cursor:move}
+#box .hd{
+  position:absolute;right:-14px;bottom:-14px;width:44px;height:44px;
+  background:#4a7fad;border:3px solid #fff;border-radius:50%;
+  cursor:nwse-resize;display:flex;align-items:center;justify-content:center;
+  color:#fff;font-size:18px;
+}
+#crop .cbtns{display:flex;gap:10px;margin-top:12px}
+#crop .cbtns button{flex:1;height:52px;border:none;border-radius:12px;font-size:17px;font-weight:600;color:#fff}
+#cropOk{background:#4a7fad}
+#cropNo{background:#6b7c8c}
+ 
+#prev{position:fixed;inset:0;z-index:110;background:rgba(15,22,30,.95);display:none;flex-direction:column;padding:14px}
+#prev.on{display:flex}
+#prev .tip{color:#dce8f2;font-size:16px;text-align:center;margin-bottom:10px;line-height:1.6}
+#prev .wrap{flex:1;overflow:auto;border-radius:10px;background:#fff}
+#prev .wrap img{width:100%;display:block}
+#prev .pbtns{display:flex;gap:10px;margin-top:12px}
+#prev .pbtns a,#prev .pbtns button{
+  flex:1;height:52px;border:none;border-radius:12px;font-size:17px;font-weight:600;
+  color:#fff;text-align:center;line-height:52px;text-decoration:none;background:#4a7fad;
+}
+#prevClose{background:#6b7c8c}
+ 
+#toast{
+  position:fixed;left:50%;bottom:160px;transform:translateX(-50%);z-index:200;
+  background:rgba(40,55,70,.92);color:#fff;padding:11px 20px;border-radius:24px;
+  font-size:15px;opacity:0;transition:.25s;pointer-events:none;white-space:nowrap;
+}
+#toast.on{opacity:1}
+@media(min-width:600px){
+  .btns{flex-direction:row}
+  .circles{grid-template-columns:repeat(3,1fr)}
+}
 </style>
 </head>
 <body>
  
 <div id="sheet">
   <h1>菠萝干repo表</h1>
-  <div class="maker">制表人：理想天国&nbsp;&nbsp;填表人：<input id="filler" data-key="filler" placeholder="点这里填写"></div>
+  <div class="sub">点击任意文字或图片即可填写</div>
  
-  <div class="box basic">
-    <div class="fields">
-      <div>作品：<input style="width:78%" data-key="work" placeholder="作品名"></div>
-      <div>时长：<input style="width:78%" data-key="time" placeholder="游玩时长（可以具体到h也可以写大致天数）"></div>
-      <div>评价：<input style="width:78%" data-key="rate" placeholder="一句话概括"></div>
-     <div>收集度：<input style="width:78%" data-key="find" placeholder="是否全收录？没有的话是打了哪些线路呢？"></div>
-      <div>推荐程度：<input style="width:78%" data-key="rec" placeholder="会考虑推荐给亲友吗"></div>
+  <div class="cover" id="cover"><span>点击上传封面图</span></div>
+ 
+  <div class="card">
+    <h2>基本信息</h2>
+    <div class="row"><label>作品名</label><div class="line" contenteditable data-k="title" data-ph="作品名"></div></div>
+    <div class="row"><label>游玩时长</label><div class="line" contenteditable data-k="time" data-ph="游玩时长"></div></div>
+    <div class="row"><label>综合评价</label><div class="line" contenteditable data-k="rate" data-ph="一句话概括"></div></div>
+  <div class="row"><label>收集度</label><div class="line" contenteditable data-k="find" data-ph="全通了吗？如果没有的话是打了哪些线路呢？"></div></div>
+  <div class="row"><label>推荐程度</label><div class="line" contenteditable data-k="rec" data-ph="会考虑推荐给亲友吗（笑）"></div></div>
 
-      <div style="font-size:12px;color:#7d8f9f"></div>
-    </div>
-    <div class="cover" data-slot="cover"><div class="tip">点击插入<br>封面图</div></div>
   </div>
  
-  <div class="box">
-    <div class="label">游玩顺序＆好感排序</div>
-    <textarea data-key="order" placeholder=""></textarea>
+  <div class="card">
+    <h2>游玩顺序 &amp; 好感排序</h2>
+    <div class="area" contenteditable data-k="order" data-ph=""></div>
   </div>
  
-  <div class="box">
+  <div class="card">
+    <h2>角色印象</h2>
     <div class="circles">
-      <div class="circle"><div class="c" data-slot="c1"></div><div class="t">初见好感</div></div>
-      <div class="circle"><div class="c" data-slot="c2"></div><div class="t">综合最喜欢</div></div>
-      <div class="circle"><div class="c" data-slot="c3"></div><div class="t">BE最诡异</div></div>
-      <div class="circle"><div class="c" data-slot="c4"></div><div class="t">剧情最有感触</div></div>
-      <div class="circle">
-        <div class="c" data-slot="c5"></div>
-        <div class="t">最<span contenteditable="true" data-key="lbl5a" spellcheck="false"></span>／<span contenteditable="true" data-key="lbl5b" spellcheck="false"></span>概念</div>
-      </div>
-      <div class="circle">
-        <div class="c" data-slot="c6"></div>
-        <div class="t"><span contenteditable="true" data-key="lbl6" spellcheck="false"></span></div>
-      </div>
+      <div class="cir"><div class="ph" data-img="c1"><span>点击上传</span></div><div class="tag">初见好感</div></div>
+      <div class="cir"><div class="ph" data-img="c2"><span>点击上传</span></div><div class="tag">综合最喜欢</div></div>
+      <div class="cir"><div class="ph" data-img="c3"><span>点击上传</span></div><div class="tag">BE最诡异</div></div>
+      <div class="cir"><div class="ph" data-img="c4"><span>点击上传</span></div><div class="tag">剧情最<span class="blank" contenteditable data-k="t4"></span></div></div>
+      <div class="cir"><div class="ph" data-img="c5"><span>点击上传</span></div><div class="tag"><span class="blank" contenteditable data-k="t5"></span>概念</div></div>
+      <div class="cir"><div class="ph" data-img="c6"><span>点击上传</span></div><div class="tag" contenteditable data-k="t6" data-ph="填写"></div></div>
     </div>
   </div>
  
-  <div class="box">
-    <div class="label">Q &amp; A</div>
-    <div class="label" style="font-weight:400">最喜欢的一段剧情以及原因？</div>
-    <textarea data-key="qa1"></textarea>
-    <div class="label" style="font-weight:400">最喜欢的角色／CP以及原因？</div>
-    <textarea data-key="qa2"></textarea>
-    <div class="label" style="font-weight:400">对美术／音乐／UI／剧本等评价如何？</div>
-    <textarea data-key="qa3"></textarea>
-   <div class="label" style="font-weight:400">po出你最喜欢的CG/BGM/对话吧！发布时请注意防剧透打码</div>
-    <textarea data-key="qa1"></textarea>
-   <div class="label" style="font-weight:400">如果没有FD的话，希望之后的FD会有什么内容呢？</div>
-    <textarea data-key="qa1"></textarea>
-
+  <div class="card">
+    <h2>Q &amp; A</h2>
+    <div class="row"><label>最喜欢的一段剧情</label><div class="area" contenteditable data-k="q1" data-ph="填写"></div></div>
+    <div class="row"><label>最喜欢的角色/CP以及原因？</label><div class="area" contenteditable data-k="q2" data-ph="填写"></div></div>
+    <div class="row"><label>对美术/音乐/UI/剧本等评价如何？</label><div class="area" contenteditable data-k="q3" data-ph="填写"></div></div>
+    <div class="row"><label>po出你最喜欢的CG/BGM/对话吧！发布时请注意防剧透打码</label><div class="area" contenteditable data-k="q4" data-ph="填写"></div></div>
+    <div class="row"><label>如果没有FD的话，希望之后的FD会有什么内容呢？</label><div class="area" contenteditable data-k="q5" data-ph="填写"></div></div>
   </div>
  
-  <div class="box">
-    <div class="label">整体感想！若有后日谈感想也可以在这里填写</div>
-    <textarea data-key="final" style="min-height:90px"></textarea>
+  <div class="card">
+    <h2>整体感想！若有后日谈感想也可以在这里填写</h2>
+    <div class="area" contenteditable data-k="end" data-ph="填写"></div>
   </div>
 </div>
  
 <div class="btns">
-  <button onclick="exportPNG()">导出为图片</button>
-  <button class="ghost" onclick="window.print()">打印／另存PDF</button>
-  <button class="danger" onclick="clearAll()">清空重填</button>
+  <button id="bExp">导出为图片</button>
+  <button id="bPrt">打印 / 另存PDF</button>
+  <button id="bClr">清空重填</button>
 </div>
  
-<div id="saveTip">已自动保存 ✓</div>
-<input type="file" id="fileInput" accept="image/*" style="display:none">
- 
-<!-- 裁剪弹窗 -->
-<div id="cropMask">
-  <div id="cropBox">
-    <h3>框选要保留的范围</h3>
-    <p>拖动选区移动位置，拖四角／四边的小圆点调整大小</p>
-    <div id="cropStage">
-      <img id="cropImg" alt="">
-      <div id="cropRect">
-        <i class="nw"></i><i class="n"></i><i class="ne"></i>
-        <i class="w"></i><i class="e"></i>
-        <i class="sw"></i><i class="s"></i><i class="se"></i>
-      </div>
-    </div>
-    <div id="cropBar">
-      <label><input type="checkbox" id="lockRatio" checked> 锁定比例（封面为 1:1）</label>
-      <span class="sp"></span>
-      <button class="ghost" onclick="closeCrop()">取消</button>
-      <button onclick="applyCrop()">确定插入</button>
-    </div>
-  </div>
+<div id="crop">
+  <div class="tip">拖动方框选区域，拖右下角圆点调整大小</div>
+  <div id="stage"><img id="cimg" alt=""><div id="box"><div class="hd">⤡</div></div></div>
+  <div class="cbtns"><button id="cropNo">取消</button><button id="cropOk">确认</button></div>
 </div>
+ 
+<div id="prev">
+  <div class="tip">长按下方图片可保存到相册<br>或点「下载」按钮</div>
+  <div class="wrap"><img id="pimg" alt=""></div>
+  <div class="pbtns"><a id="pdl" download="菠萝干repo表.png">下载图片</a><button id="prevClose">关闭</button></div>
+</div>
+ 
+<div id="toast"></div>
+<input type="file" id="file" accept="image/*" hidden>
  
 <script>
-/* ================= 自动保存（localStorage） ================= */
-const STORE_KEY = 'boluo_repo_v1';
-const saveTip   = document.getElementById('saveTip');
-let tipTimer    = null;
+const $=s=>document.querySelector(s), $$=s=>document.querySelectorAll(s);
+const KEY='bologan_repo_v2';
+let toastT;
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2200)}
  
-function collectData(){
-  const data = { texts:{}, imgs:{} };
-  document.querySelectorAll('[data-key]').forEach(el=>{
-    data.texts[el.dataset.key] = ('value' in el) ? el.value : el.textContent;
+function save(){
+  const d={t:{},i:{}};
+  $$('[contenteditable]').forEach(e=>{if(e.dataset.k)d.t[e.dataset.k]=e.innerHTML});
+  $$('[data-img]').forEach(e=>{const img=e.querySelector('img');if(img)d.i[e.dataset.img]=img.src});
+  const cv=$('#cover').querySelector('img'); if(cv)d.i.cover=cv.src;
+  try{localStorage.setItem(KEY,JSON.stringify(d))}catch(err){toast('存储空间不足，图片请压缩后再传')}
+}
+function load(){
+  let d;try{d=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){d={}}
+  d.t=d.t||{};d.i=d.i||{};
+  $$('[contenteditable]').forEach(e=>{if(e.dataset.k&&d.t[e.dataset.k]!=null)e.innerHTML=d.t[e.dataset.k]});
+  Object.entries(d.i).forEach(([k,v])=>{
+    if(k==='cover'){setImg($('#cover'),v)}
+    else{const el=$(`[data-img="${k}"]`);if(el)setImg(el,v)}
   });
-  document.querySelectorAll('[data-slot]').forEach(el=>{
-    const img = el.querySelector('img');
-    if(img) data.imgs[el.dataset.slot] = img.src;
-  });
-  return data;
 }
+function setImg(box,src){box.innerHTML='';const i=document.createElement('img');i.src=src;box.appendChild(i)}
+document.addEventListener('input',e=>{if(e.target.closest('[contenteditable]'))save()});
+document.addEventListener('blur',e=>{if(e.target.closest('[contenteditable]'))save()},true);
  
-let saveTimer = null;
-function saveAll(){
-  clearTimeout(saveTimer);
-  saveTimer = setTimeout(()=>{
-    try{
-      localStorage.setItem(STORE_KEY, JSON.stringify(collectData()));
-      flashTip();
-    }catch(e){
-      if(e.name === 'QuotaExceededError'){
-        alert('图片体积过大，本地存储空间不足。\n建议换小一点的图片，或先导出图片后清理。');
-      }
-    }
-  }, 300);
-}
+let curBox=null, rawImg=null;
+$('#cover').onclick=()=>{curBox=$('#cover');$('#file').click()};
+$$('[data-img]').forEach(e=>e.onclick=()=>{curBox=e;$('#file').click()});
  
-function flashTip(){
-  saveTip.classList.add('on');
-  clearTimeout(tipTimer);
-  tipTimer = setTimeout(()=> saveTip.classList.remove('on'), 1200);
-}
+$('#file').onchange=e=>{
+  const f=e.target.files[0]; if(!f)return;
+  const r=new FileReader();
+  r.onload=ev=>openCrop(ev.target.result);
+  r.readAsDataURL(f); e.target.value='';
+};
  
-function restoreAll(){
-  let raw = null;
-  try{ raw = localStorage.getItem(STORE_KEY); }catch(e){}
-  if(!raw) return;
-  let data;
-  try{ data = JSON.parse(raw); }catch(e){ return; }
-  if(data.texts){
-    document.querySelectorAll('[data-key]').forEach(el=>{
-      const v = data.texts[el.dataset.key];
-      if(v == null) return;
-      if('value' in el) el.value = v;
-      else el.textContent = v;
-    });
-  }
-  if(data.imgs){
-    document.querySelectorAll('[data-slot]').forEach(el=>{
-      const src = data.imgs[el.dataset.slot];
-      if(src){
-        el.innerHTML = '';
-        const img = document.createElement('img');
-        img.src = src;
-        el.appendChild(img);
-      }
-    });
-  }
-}
- 
-document.querySelectorAll('[data-key]').forEach(el=>{
-  el.addEventListener('input', saveAll);
-  el.addEventListener('change', saveAll);
-});
-/* contenteditable 标签也要保存 */
-document.querySelectorAll('[contenteditable][data-key]').forEach(el=>{
-  el.addEventListener('input', saveAll);
-  el.addEventListener('blur', saveAll);
-});
- 
-function clearAll(){
-  if(!confirm('确定要清空所有已填内容和图片吗？此操作不可恢复。')) return;
-  document.querySelectorAll('[data-key]').forEach(el=> el.value = '');
-  document.querySelectorAll('[contenteditable][data-key]').forEach(el=> el.textContent = '');
-  document.querySelectorAll('[data-slot]').forEach(el=>{
-    const slot = el.dataset.slot;
-    if(slot === 'cover'){
-      el.innerHTML = '<div class="tip">点击插入<br>封面图</div>';
-    }else{
-      el.innerHTML = '';
-    }
-  });
-  try{ localStorage.removeItem(STORE_KEY); }catch(e){}
-  alert('已清空，可以重新填写了。');
-}
- 
-window.addEventListener('beforeunload', ()=>{
-  try{ localStorage.setItem(STORE_KEY, JSON.stringify(collectData())); }catch(e){}
-});
- 
-/* ============ 图片插入 + 裁剪 ============ */
-const fileInput = document.getElementById('fileInput');
-const cropMask  = document.getElementById('cropMask');
-const cropImg   = document.getElementById('cropImg');
-const cropRect  = document.getElementById('cropRect');
-const cropStage = document.getElementById('cropStage');
-const lockRatio = document.getElementById('lockRatio');
- 
-let targetSlot = null;
-let rawImg     = null;
-let dragMode   = null;
-let startX=0, startY=0, box0={x:0,y:0,w:0,h:0};
-let box = {x:0,y:0,w:0,h:0};
- 
-document.querySelectorAll('[data-slot]').forEach(el=>{
-  el.addEventListener('click', ()=>{
-    targetSlot = el;
-    fileInput.value = '';
-    fileInput.click();
-  });
-});
- 
-fileInput.addEventListener('change', e=>{
-  const file = e.target.files[0];
-  if(!file || !/^image\//.test(file.type)){ alert('请选择图片文件'); return; }
-  const reader = new FileReader();
-  reader.onload = ev=>{
-    rawImg = new Image();
-    rawImg.onload = ()=> openCrop();
-    rawImg.src = ev.target.result;
+function openCrop(src){
+  const img=$('#cimg'); img.src=src;
+  $('#crop').classList.add('on');
+  img.onload=()=>{
+    rawImg=img;
+    const st=$('#stage'), box=$('#box');
+    const dw=img.clientWidth, dh=img.clientHeight;
+    const s=Math.min(dw,dh)*0.8;
+    box.style.width=s+'px'; box.style.height=s+'px';
+    box.style.left=(st.clientWidth-dw)/2+(dw-s)/2+'px';
+    box.style.top=(st.clientHeight-dh)/2+(dh-s)/2+'px';
   };
-  reader.readAsDataURL(file);
-});
- 
-function openCrop(){
-  cropImg.src = rawImg.src;
-  lockRatio.checked = true;
-  cropMask.classList.add('on');
-  requestAnimationFrame(()=>{
-    const W = cropImg.clientWidth, H = cropImg.clientHeight;
-    const w = Math.min(W,H)*0.8, h = w;
-    setBox((W-w)/2, (H-h)/2, w, h);
-  });
 }
-function closeCrop(){ cropMask.classList.remove('on'); dragMode=null; }
+$('#cropNo').onclick=()=>$('#crop').classList.remove('on');
+$('#cropOk').onclick=()=>{
+  if(!rawImg)return;
+  const st=$('#stage'), box=$('#box');
+  const sx=rawImg.naturalWidth/rawImg.clientWidth;
+  const x=(box.offsetLeft-(st.clientWidth-rawImg.clientWidth)/2)*sx;
+  const y=(box.offsetTop-(st.clientHeight-rawImg.clientHeight)/2)*sx;
+  const w=box.offsetWidth*sx, h=box.offsetHeight*sx;
+  const c=document.createElement('canvas');
+  c.width=w; c.height=h;
+  c.getContext('2d').drawImage(rawImg,x,y,w,h,0,0,w,h);
+  setImg(curBox,c.toDataURL('image/jpeg',0.88)); save();
+  $('#crop').classList.remove('on');
+  toast('已保存');
+};
  
-function setBox(x,y,w,h){
-  const W = cropImg.clientWidth, H = cropImg.clientHeight;
-  w = Math.max(30, Math.min(w, W));
-  h = Math.max(30, Math.min(h, H));
-  x = Math.max(0, Math.min(x, W-w));
-  y = Math.max(0, Math.min(y, H-h));
-  box = {x,y,w,h};
-  cropRect.style.left = x+'px';
-  cropRect.style.top  = y+'px';
-  cropRect.style.width  = w+'px';
-  cropRect.style.height = h+'px';
-}
- 
-cropRect.addEventListener('pointerdown', e=>{
-  e.preventDefault();
-  const t = e.target;
-  dragMode = (t !== cropRect) ? [...t.classList].find(c=>c!=='') : 'move';
-  startX = e.clientX; startY = e.clientY;
-  box0 = {...box};
-  cropRect.setPointerCapture(e.pointerId);
-});
- 
-cropRect.addEventListener('pointermove', e=>{
-  if(!dragMode) return;
-  const dx = e.clientX - startX, dy = e.clientY - startY;
-  let {x,y,w,h} = box0;
-  if(dragMode==='move'){ setBox(x+dx, y+dy, w, h); return; }
-  if(dragMode.includes('e')) w = box0.w + dx;
-  if(dragMode.includes('s')) h = box0.h + dy;
-  if(dragMode.includes('w')){ w = box0.w - dx; x = box0.x + dx; }
-  if(dragMode.includes('n')){ h = box0.h - dy; y = box0.y + dy; }
-  if(lockRatio.checked){
-    const ratio = box0.w / box0.h;
-    if(dragMode==='n'||dragMode==='s'){ w = h*ratio; x = box0.x + (box0.w-w)/2; }
-    else if(dragMode==='e'||dragMode==='w'){ h = w/ratio; y = box0.y + (box0.h-h)/2; }
-    else { h = w/ratio; if(dragMode==='nw'||dragMode==='sw') y = box0.y + (box0.h-h); }
+(function(){
+  const box=$('#box'); let mode=null,sx=0,sy=0,ol=0,ot=0,ow=0,oh=0;
+  function start(e,t){
+    mode=t;const p=e.touches?e.touches[0]:e;
+    sx=p.clientX;sy=p.clientY;ol=box.offsetLeft;ot=box.offsetTop;ow=box.offsetWidth;oh=box.offsetHeight;
+    e.preventDefault();
   }
-  setBox(x,y,w,h);
-});
- 
-['pointerup','pointercancel'].forEach(ev=>
-  cropRect.addEventListener(ev, ()=> dragMode=null));
- 
-lockRatio.addEventListener('change', ()=>{
-  const W = cropImg.clientWidth, H = cropImg.clientHeight;
-  if(lockRatio.checked){
-    const s = Math.min(box.w, box.h);
-    setBox(box.x, box.y, s, s);
-  }else{
-    setBox(box.x, box.y, W*0.8, H*0.8);
+  box.addEventListener('mousedown',e=>{if(e.target.classList.contains('hd'))return;start(e,'move')});
+  box.querySelector('.hd').addEventListener('mousedown',e=>start(e,'size'));
+  box.addEventListener('touchstart',e=>{if(e.target.classList.contains('hd'))return;start(e,'move')},{passive:false});
+  box.querySelector('.hd').addEventListener('touchstart',e=>start(e,'size'),{passive:false});
+  function move(e){
+    if(!mode)return;const p=e.touches?e.touches[0]:e;
+    const dx=p.clientX-sx, dy=p.clientY-sy;
+    if(mode==='move'){
+      box.style.left=Math.max(0,Math.min(ol+dx,box.parentElement.clientWidth-ow))+'px';
+      box.style.top=Math.max(0,Math.min(ot+dy,box.parentElement.clientHeight-oh))+'px';
+    }else{
+      const s=Math.max(50,Math.min(ow+dx,box.parentElement.clientWidth-ol,oh+dy,box.parentElement.clientHeight-ot));
+      box.style.width=s+'px';box.style.height=s+'px';
+    }
+    e.preventDefault();
   }
-});
+  document.addEventListener('mousemove',move);document.addEventListener('touchmove',move,{passive:false});
+  document.addEventListener('mouseup',()=>mode=null);document.addEventListener('touchend',()=>mode=null);
+})();
  
-function applyCrop(){
-  if(!rawImg || !targetSlot) return;
-  const scale = rawImg.naturalWidth / cropImg.clientWidth;
-  const sx = Math.round(box.x * scale);
-  const sy = Math.round(box.y * scale);
-  const sw = Math.round(box.w * scale);
-  const sh = Math.round(box.h * scale);
-  const cv = document.createElement('canvas');
-  cv.width = sw; cv.height = sh;
-  cv.getContext('2d').drawImage(rawImg, sx, sy, sw, sh, 0, 0, sw, sh);
-  const dataURL = cv.toDataURL('image/png');
-  targetSlot.innerHTML = '';
-  const img = document.createElement('img');
-  img.src = dataURL;
-  targetSlot.appendChild(img);
-  closeCrop();
-  saveAll();
-}
- 
-/* ============ 导出图片 ============ */
-function exportPNG(){
-  const tipEl = document.getElementById('saveTip');
-  const old = tipEl.style.display; tipEl.style.display='none';
-  const node = document.getElementById('sheet');
-  html2canvas(node,{
-    scale:2, backgroundColor:null, useCORS:true, allowTaint:true, logging:false
-  }).then(canvas=>{
-    const a = document.createElement('a');
-    a.download = '菠萝干repo表.png';
-    a.href = canvas.toDataURL('image/png');
-    a.click();
-  }).catch(err=>{
-    alert('导出失败：'+err.message);
-  }).finally(()=>{ tipEl.style.display = old; });
-}
- 
-window.addEventListener('resize', ()=>{
-  if(cropMask.classList.contains('on') && rawImg){
-    const W = cropImg.clientWidth, H = cropImg.clientHeight;
-    const s = Math.min(W,H)*0.8;
-    setBox((W-s)/2,(H-s)/2,s,s);
-  }
-});
- 
-restoreAll();
+$('#bExp').onclick=async()=>{
+  if(typeof html2canvas==='undefined'){toast('图片库未加载，请检查 html2canvas.min.js');return}
+  toast('正在生成图片…');
+  const btns=$('.btns'); btns.style.display='none';
+  try{
+    const el=$('#sheet');
+    const scale=Math.min(2,2600/el.offsetWidth);
+    const cv=await html2canvas(el,{scale,backgroundColor:'#ffffff',useCORS:true,logging:false});
+    const url=cv.toDataURL('image/png');
+    $('#pimg').src=url; $('#pdl').href=url;
+    $('#prev').classList.add('on');
+  }catch(err){toast('导出失败：'+err.message)}
+  finally{btns.style.display=''}
+};
+$('#prevClose').onclick=()=>$('#prev').classList.remove('on');
+$('#bPrt').onclick=()=>{try{window.print()}catch(e){toast('浏览器不支持，请用导出图片')}};
+$('#bClr').onclick=()=>{
+  if(!confirm('确定清空所有内容？'))return;
+  localStorage.removeItem(KEY);location.reload();
+};
+load();
 </script>
 </body>
 </html>
